@@ -116,7 +116,7 @@ main,footer{overflow-x:clip;max-width:100vw}
 @keyframes spin{to{transform:rotate(360deg)}}
 .sleeve:before{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.2),transparent 62%);opacity:.25}
 .feat.playing .sleeve:before{opacity:calc(.22 + var(--p,0)*.78)}
-.track,#now{will-change:scale;scale:calc(1 + var(--p,0)*.08)}
+.track,#now{will-change:scale;scale:calc(1 + var(--p,0)*.16)}
 .feat .by{font-style:italic;letter-spacing:.3em;font-size:1rem;color:#9a9a9a}
 .feat .song{font-style:italic;font-weight:300;font-size:clamp(2.7rem,6.5vw,4.2rem);line-height:1.1;color:#f2f2f2;margin:.5rem 0 1.2rem;text-shadow:0 0 22px rgba(255,255,255,.14)}
 .song .w{display:inline-block;white-space:nowrap}
@@ -326,11 +326,11 @@ l.beats=bs.map(f=>f/FPS);let z=-8;const top=l.map(h=>h[1]).sort((a,b)=>b-a)[Math
 function beat(dt,now){const id=sound.cur(),B=bt,s=dt/60;if(id!==B.id){B.id=id;B.d=B.h=null;if(id)measured(sound.src(id)).then(d=>{if(B.id===id){B.h=findHits(d);B.d=d}},()=>{})}
 const live=!!(id&&B.h&&B.h.length);B.on+=((live?1:0)-B.on)*(1-Math.exp(-s*(live?5:3)));let e=0;
 if(live){B.ck+=s;const g=sound.el(id).currentTime-B.ck;B.ck+=Math.abs(g)>.1?g:g*Math.min(1,s*8);const t=B.ck+.09,h=B.h;let k=-1;for(let q=0;q<h.length&&h[q][0]<=t+.012;q++)k=q;
-if(k>=0){const v=t-h[k][0],g=Math.min(1,h[k][1]);e=g*Math.exp(-v*3.6)}}
+if(k>=0){const v=t-h[k][0],g=Math.min(1,h[k][1]);e=g*Math.exp(-v*4.6)}}
 /* two soft steps: glides to the front on the kick and back again */
-const c=1-Math.exp(-s*15);B.e1+=(e*1.8-B.e1)*c;B.e+=(B.e1-B.e)*c;
+const c=1-Math.exp(-s*15);B.e1+=(e*2-B.e1)*c;B.e+=(B.e1-B.e)*c;
 for(const q of B.rings)q.t+=s;B.rings=B.rings.filter(q=>q.t<1.3);
-const p=(B.e*B.on*PULSE).toFixed(4);if(p!==B.p){B.p=p;for(const m of shake)m.style.setProperty('--p',p)}}
+const p=((B.e-.32)*B.on*PULSE).toFixed(4);if(p!==B.p){B.p=p;for(const m of shake)m.style.setProperty('--p',p)}}
 function loop(now){const dt=Math.min(50,now-T)/16.7;T=now;if(!still)beat(dt,now);const y=scrollY;vel+=((y-sy)-vel)*.2;sy=y;
 wind+=((mx*7+1.2)-wind)*.04*dt;
 x.clearRect(0,0,W,H);x.strokeStyle='#fff';const RG=bt.rings.map(q=>({x:q.x,y:q.y,r:Math.max(W,innerHeight)*(1-Math.exp(-q.t*2.6)),w:42+q.t*60,f:q.g*Math.pow(1-q.t/1.3,1.4)*PULSE})),glow=[],lift=Math.max(-14,Math.min(14,vel*.35));
