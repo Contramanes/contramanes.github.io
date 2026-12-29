@@ -116,7 +116,8 @@ main,footer{overflow-x:clip;max-width:100vw}
 @keyframes spin{to{transform:rotate(360deg)}}
 .sleeve:before{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.2),transparent 62%);opacity:.25}
 .feat.playing .sleeve:before{opacity:calc(.22 + var(--p,0)*.78)}
-.track,#now{will-change:scale;scale:calc(1 + var(--p,0)*.16)}
+.slide.mid{scale:calc(1 + var(--p,0)*.035)}
+.glow{position:absolute;top:0;left:50%;width:var(--cs);height:var(--cs);margin-left:calc(var(--cs) / -2);z-index:85;pointer-events:none;border-radius:6px;box-shadow:0 0 34px 2px rgba(255,255,255,.55),0 0 110px 14px rgba(255,255,255,.5);opacity:var(--g,0);will-change:opacity}
 .feat .by{font-style:italic;letter-spacing:.3em;font-size:1rem;color:#9a9a9a}
 .feat .song{font-style:italic;font-weight:300;font-size:clamp(2.7rem,6.5vw,4.2rem);line-height:1.1;color:#f2f2f2;margin:.5rem 0 1.2rem;text-shadow:0 0 22px rgba(255,255,255,.14)}
 .song .w{display:inline-block;white-space:nowrap}
@@ -263,13 +264,13 @@ const ready=f=>document.readyState==='complete'?f():addEventListener('load',f);
 const songs=[['27HlBogzpTaBT4WmVr2PnS','2edbdad428100b7de81bcd9c','Навсегда','4661c25bfb64750d98db4fca5c63be28d55f640f'],['5BhBAhXuJlvp7rlKj6f3eq','7d472bab857ed68c6a4f10a6','Дай нам шанс','dfa1db702fd3cf786a49205791cf0a67ac22df79'],['1A54NzMWiTfamQg0p3hmEy','d5a3e3ea408a87be09d045d8','моя луна','265b2a1da26da143de9b3f7333baf62f3910aaf5'],['6wfz71cvDFGBVQrcKrPJwK','eebcc02f5f185a83a59916e2','Я тебя ищу','0002a224aca088eb0ab1c4ac217f404ad1b39279'],['4iWqglaKvynujbzNHAp0RG','c6473213ae7ab6e05a3997c4','Наша Времени','c6b4cd182cf4e60a31304bc25660083f09c99cde'],['7IiK73acCbA4OLy5v7PQDQ','388be455df351784f17fc140','не оставляй меня','ea74b8ea3cdc111b373f0f7232bae79623346345'],['5WJqymvSL6t4b30v6oYDri','7cb48c9d2f5b16351d83eef6','Дай мне руку','795222e2b75a167f467fa6fc61d12dcb34c2f6cb']];
 (function(){const $=q=>document.getElementById(q),vp=$('vp'),t=$('track'),dots=$('dots'),count=$('count'),now=$('now'),btn=$('mplay'),txt=$('mtxt'),ico=$('micon'),n=songs.length,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let cp=0,goal=0,v=0,run=false,last=0,cur=-1,step=200,hold=null,moved=false,warm=false,tm,pre;
-const cards=songs.map((q,j)=>{const e=document.createElement('div');e.className='slide';e.innerHTML='<img alt="'+q[2]+'" draggable="false"><i></i>';t.appendChild(e);const d=document.createElement('span');d.className='dot';d.onclick=()=>{let a=j-((goal%n)+n)%n;if(a>n/2)a-=n;if(a<-n/2)a+=n;to(goal+a)};dots.appendChild(d);return{e,s:e.lastChild,h:false}});
+t.appendChild(Object.assign(document.createElement('div'),{className:'glow'}));const cards=songs.map((q,j)=>{const e=document.createElement('div');e.className='slide';e.innerHTML='<img alt="'+q[2]+'" draggable="false"><i></i>';t.appendChild(e);const d=document.createElement('span');d.className='dot';d.onclick=()=>{let a=j-((goal%n)+n)%n;if(a>n/2)a-=n;if(a<-n/2)a+=n;to(goal+a)};dots.appendChild(d);return{e,s:e.lastChild,h:false}});
 const mod=a=>((a%n)+n)%n;
 function label(){if(cur<0)return;face(sound.state(songs[cur][0]),btn,txt,ico);$('mlink').href='https://open.spotify.com/track/'+songs[cur][0]}
 const prep=()=>{clearTimeout(pre);pre=setTimeout(()=>{if(warm){sound.load(songs[cur][0]);sound.load(songs[mod(cur+1)][0])}},200)};
 function draw(){const w=innerWidth<700;cards.forEach((c,j)=>{let o=mod(j-cp+n/2)-n/2;const a=Math.abs(o),hide=a>2.2;if(hide!==c.h){c.h=hide;c.e.style.visibility=hide?'hidden':'visible'}if(hide)return;const g=Math.sign(o)*Math.min(1,a);
 c.e.style.transform='perspective(1000px) translate3d('+(o*step).toFixed(2)+'px,0,'+(-Math.min(a,2.2)*(w?110:150)).toFixed(1)+'px) rotateY('+(-g*(w?24:32)).toFixed(2)+'deg)';c.e.style.zIndex=100-Math.round(a*20);c.s.style.opacity=Math.min(1,a<1?a*.55:.55+(a-1)*.42).toFixed(3)});
-const q=mod(Math.round(cp));if(q!==cur){cur=q;count.textContent=String(q+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===q));now.classList.add('sw');clearTimeout(tm);tm=setTimeout(()=>{now.textContent=songs[cur][2];now.classList.remove('sw')},150);label();prep()}}
+const q=mod(Math.round(cp));if(q!==cur){cur=q;count.textContent=String(q+1).padStart(2,'0')+' / '+String(n).padStart(2,'0');[...dots.children].forEach((d,j)=>d.classList.toggle('on',j===q));cards.forEach((c,j)=>c.e.classList.toggle('mid',j===q));now.classList.add('sw');clearTimeout(tm);tm=setTimeout(()=>{now.textContent=songs[cur][2];now.classList.remove('sw')},150);label();prep()}}
 function tick(T){const dt=Math.min(.032,(T-last)/1000||.016);last=T;if(!hold){for(let q=0;q<4;q++){const h=dt/4;v+=((goal-cp)*190-v*26)*h;cp+=v*h}if(Math.abs(goal-cp)<.0006&&Math.abs(v)<.004){cp=goal=mod(goal);v=0;run=false;draw();return}}draw();requestAnimationFrame(tick)}
 const wake=()=>{if(!run){run=true;last=performance.now();requestAnimationFrame(tick)}};
 function to(a){goal=a;if(calm){cp=goal=mod(goal);draw()}else wake()}
@@ -308,8 +309,8 @@ let mx=0,wind=0,force=0,sy=scrollY,vel=0,T=performance.now(),next=T+4200,fl=0;
 if(matchMedia('(hover:hover)').matches)addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5});
 function bolt(X,Y,ang,len,w,d){const p=[[X,Y]];let a=ang;for(let q=0;q<len;q++){a+=(Math.random()-.5)*1.1;a+=(ang-a)*.35;X+=Math.cos(a)*H*.028;Y+=Math.sin(a)*H*.028;p.push([X,Y]);if(d<2&&Math.random()<.13)bolt(X,Y,ang+(Math.random()-.5)*1.7,Math.floor(len*.4),w*.45,d+1)}bolts.push({p,w,t:1})}
 function strike(){const X=W*(.12+Math.random()*.76);bolts=[];bolt(X,-10,Math.PI/2+(Math.random()-.5)*.5,16+Math.floor(Math.random()*12),2.6,0);sky.style.setProperty('--lx',X/W*100+'%');fl=1;root.classList.add('flash');setTimeout(()=>root.classList.remove('flash'),150)}
-/* beat: the tempo of the song is tracked once, then the covers and the title in the music section move to the front and back on its kicks; the rain is not touched. PULSE = strength (0 = off) */
-const PULSE=1,BN=24,bt={e:0,e1:0,a:0,on:0,id:'',d:null,h:null,ck:0,rings:[]},shake=[document.getElementById('vp'),document.getElementById('now')];
+/* beat: the tempo of the song is tracked once, then a soft light behind the cover in the music section pulses on its kicks and the cover pops out a little; the rain is not touched. PULSE = strength (0 = off) */
+const PULSE=1,BN=24,bt={e:0,e1:0,l:0,l1:0,a:0,on:0,id:'',d:null,h:null,ck:0,rings:[]},stage=document.getElementById('vp');
 /* beat tracker: onset curve, tempo by autocorrelation, then the best even chain of beats through the song. then the kicks: every place where the deep bass (45-170 Hz) jumps up. returns [second, strength, kind], kind 3 = with lightning */
 function findHits(d){const{F,FPS,out,B,kick}=d,o=new Float32Array(F),O=new Float32Array(F);
 for(let f=2;f<F;f++){let v=0;for(let b=0;b<B;b++)v+=Math.max(0,out[f*B+b]-out[(f-2)*B+b])*(b<7?1.8:b<15?1:.8);o[f-1]=v}
@@ -324,13 +325,13 @@ const pk=[];for(let f=3;f<F-2;f++){let m=J[f]>.6;for(let z=Math.max(0,f-7);z<=Ma
 const hs=pk.map(f=>J[f]).sort((a,b)=>b-a),full=hs[Math.floor(hs.length*.12)]||1,l=[];for(const f of pk)if(J[f]>=full*.52){let g=f;for(let q=f-4;q<=f+3;q++)if(q>=0&&q<F&&O[q]>O[g])g=q;l.push([g/FPS,.5+.5*Math.min(1,J[f]/full),1])}
 l.beats=bs.map(f=>f/FPS);let z=-8;const top=l.map(h=>h[1]).sort((a,b)=>b-a)[Math.floor(l.length*.25)];for(const h of l)if(h[2]&&h[1]>=top&&h[0]-z>=14){h[2]=3;z=h[0]}l.bpm=60*FPS/P;l.O=O;return l}
 function beat(dt,now){const id=sound.cur(),B=bt,s=dt/60;if(id!==B.id){B.id=id;B.d=B.h=null;if(id)measured(sound.src(id)).then(d=>{if(B.id===id){B.h=findHits(d);B.d=d}},()=>{})}
-const live=!!(id&&B.h&&B.h.length);B.on+=((live?1:0)-B.on)*(1-Math.exp(-s*(live?5:3)));let e=0;
-if(live){B.ck+=s;const g=sound.el(id).currentTime-B.ck;B.ck+=Math.abs(g)>.1?g:g*Math.min(1,s*8);const t=B.ck+.09,h=B.h;let k=-1;for(let q=0;q<h.length&&h[q][0]<=t+.012;q++)k=q;
-if(k>=0){const v=t-h[k][0],g=Math.min(1,h[k][1]);e=g*Math.exp(-v*4.6)}}
-/* two soft steps: glides to the front on the kick and back again */
-const c=1-Math.exp(-s*15);B.e1+=(e*2-B.e1)*c;B.e+=(B.e1-B.e)*c;
+const live=!!(id&&B.h&&B.h.length);B.on+=((live?1:0)-B.on)*(1-Math.exp(-s*(live?5:3)));let e=0,l=0;
+if(live){B.ck+=s;const g=sound.el(id).currentTime-B.ck;B.ck+=Math.abs(g)>.1?g:g*Math.min(1,s*8);const t=B.ck+.06,h=B.h;let k=-1;for(let q=0;q<h.length&&h[q][0]<=t+.012;q++)k=q;
+if(k>=0){const v=t-h[k][0],g=Math.min(1,h[k][1]);e=g*Math.exp(-v*11);l=g*Math.exp(-v*4.2)}}
+/* cover: short and quick; light: soft, fades slower */
+const c=1-Math.exp(-s*32),c2=1-Math.exp(-s*20);B.e1+=(e*1.9-B.e1)*c;B.e+=(B.e1-B.e)*c;B.l1+=(l*1.5-B.l1)*c2;B.l+=(B.l1-B.l)*c2;
 for(const q of B.rings)q.t+=s;B.rings=B.rings.filter(q=>q.t<1.3);
-const p=((B.e-.32)*B.on*PULSE).toFixed(4);if(p!==B.p){B.p=p;for(const m of shake)m.style.setProperty('--p',p)}}
+const p=(B.e*B.on*PULSE).toFixed(4),g=Math.min(1,(.1+B.l*.75)*B.on*PULSE).toFixed(3);if(p!==B.p||g!==B.g){B.p=p;B.g=g;stage.style.setProperty('--p',p);stage.style.setProperty('--g',g)}}
 function loop(now){const dt=Math.min(50,now-T)/16.7;T=now;if(!still)beat(dt,now);const y=scrollY;vel+=((y-sy)-vel)*.2;sy=y;
 wind+=((mx*7+1.2)-wind)*.04*dt;
 x.clearRect(0,0,W,H);x.strokeStyle='#fff';const RG=bt.rings.map(q=>({x:q.x,y:q.y,r:Math.max(W,innerHeight)*(1-Math.exp(-q.t*2.6)),w:42+q.t*60,f:q.g*Math.pow(1-q.t/1.3,1.4)*PULSE})),glow=[],lift=Math.max(-14,Math.min(14,vel*.35));
