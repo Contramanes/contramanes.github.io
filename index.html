@@ -39,6 +39,7 @@ body{-webkit-tap-highlight-color:transparent;background:#000;color:#d9d9d9;font-
 #light{position:fixed;width:500px;height:500px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(255,255,255,.06),transparent 60%);transform:translate(-50%,-50%);left:50%;top:40%;transition:left .25s ease-out,top .25s ease-out}
 .grain{position:fixed;top:-50%;left:-50%;width:200%;height:200%;z-index:2;pointer-events:none;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(6) infinite}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-5%,3%)}40%{transform:translate(4%,-4%)}60%{transform:translate(-3%,5%)}80%{transform:translate(5%,2%)}100%{transform:translate(0,0)}}
+#eq{position:fixed;left:0;bottom:0;width:100%;height:46vh;height:46lvh;z-index:1;pointer-events:none}
 .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.85) 100%)}
 main{position:relative;z-index:3}
 .hero{height:100vh;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}
@@ -168,6 +169,7 @@ main,footer{overflow-x:clip;max-width:100vw}
 <div id="light"></div>
 <div id="sky"></div>
 <div class="vignette"></div>
+<canvas id="eq" aria-hidden="true"></canvas>
 <div style="position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2"><div class="grain"></div></div>
 <main>
 <header class="hero">
@@ -308,29 +310,49 @@ let mx=0,wind=0,force=0,sy=scrollY,vel=0,T=performance.now(),next=T+4200,fl=0;
 if(matchMedia('(hover:hover)').matches)addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5});
 function bolt(X,Y,ang,len,w,d){const p=[[X,Y]];let a=ang;for(let q=0;q<len;q++){a+=(Math.random()-.5)*1.1;a+=(ang-a)*.35;X+=Math.cos(a)*H*.028;Y+=Math.sin(a)*H*.028;p.push([X,Y]);if(d<2&&Math.random()<.13)bolt(X,Y,ang+(Math.random()-.5)*1.7,Math.floor(len*.4),w*.45,d+1)}bolts.push({p,w,t:1})}
 function strike(){const X=W*(.12+Math.random()*.76);bolts=[];bolt(X,-10,Math.PI/2+(Math.random()-.5)*.5,16+Math.floor(Math.random()*12),2.6,0);sky.style.setProperty('--lx',X/W*100+'%');fl=1;root.classList.add('flash');setTimeout(()=>root.classList.remove('flash'),150)}
-/* beat: while a song plays, the rain slows down just before a kick, then a soft wave runs through it. PULSE = strength (0 = off) */
-const PULSE=1,bt={e:0,a:0,on:0,id:'',d:null,h:null,ck:0,k:-1,turn:0,rings:[],ox:0,oy:0},moving=[...document.querySelectorAll('main>.hero,main>section')].map(e=>({e,v:false,s:false})),discs=[document.getElementById('sleeve'),document.getElementById('vp')];
+/* beat: the tempo of the song is tracked once, then rain, cover and page move exactly on it. PULSE = strength (0 = off) */
+const PULSE=1,BN=24,bt={e:0,a:0,on:0,id:'',d:null,h:null,ck:0,k:-1,turn:0,rings:[],lv:new Float32Array(BN)},moving=[...document.querySelectorAll('main>.hero,main>section')].map(e=>({e,v:false,s:false})),discs=[document.getElementById('sleeve'),document.getElementById('vp')];
 if(!still){const o=new IntersectionObserver(q=>q.forEach(a=>{moving.find(m=>m.e===a.target).v=a.isIntersecting}));moving.forEach(m=>o.observe(m.e))}
-/* kicks as [second, strength, kind]: 1 = kick, 2 = strong (soft glow, at least 1.6 s apart), 3 = lightning (at least 12 s apart) */
-function findHits(d){const k=d.kick,l=[];let q0=-99;for(let f=2;f<d.F-2;f++){if(k[f]<.24||f-q0<17)continue;let m=true;for(let z=Math.max(0,f-8);z<=Math.min(d.F-1,f+8);z++)if(k[z]>k[f]){m=false;break}if(m){l.push([f/d.FPS,.5+k[f]*.5,1]);q0=f}}
-const w=l.map(h=>h[1]).sort((a,b)=>b-a),lim=w[Math.floor(w.length*.35)]||1;let a=-9,b=-6;for(const h of l)if(h[1]>=lim){if(h[0]-b>=12){h[2]=3;a=b=h[0]}else if(h[0]-a>=1.6){h[2]=2;a=h[0]}}return l}
+/* beat tracker: onset curve, tempo by autocorrelation, then the best even chain of beats through the song. returns [second, strength, kind] with kind 0 = extra kick, 1 = beat, 3 = lightning */
+function findHits(d){const{F,FPS,out,B,kick}=d,o=new Float32Array(F),O=new Float32Array(F);
+for(let f=2;f<F;f++){let v=0;for(let b=0;b<B;b++)v+=Math.max(0,out[f*B+b]-out[(f-2)*B+b])*(b<7?1.8:b<15?1:.8);o[f-1]=v}
+let sum=0;const R=15;for(let f=0;f<F;f++){let m=0,n=0;for(let z=Math.max(0,f-R);z<=Math.min(F-1,f+R);z++){m+=o[z];n++}O[f]=Math.max(0,(o[f]*2+(o[f-1]||0)+(o[f+1]||0))/4-m/n*.9);sum+=O[f]*O[f]}
+const sd=Math.sqrt(sum/F)||1;for(let f=0;f<F;f++)O[f]/=sd;
+const ac=l=>{const a=Math.floor(l),w=l-a;let v=0;for(let f=a+1;f<F;f++)v+=O[f]*(O[f-a]*(1-w)+O[f-a-1]*w);return v/(F-a)};
+let P=36,best=-1;for(let bpm=68;bpm<=168;bpm+=.5){const l=60*FPS/bpm,v=(ac(l)+.6*ac(l*2)+.35*ac(l*4))*Math.exp(-.5*Math.pow(Math.log2(bpm/100)/.75,2));if(v>best){best=v;P=l}}
+const C=new Float32Array(F),L=new Int32Array(F).fill(-1);for(let f=0;f<F;f++){let m=0,q=-1;for(let z=Math.max(0,Math.round(f-P*2));z<=f-Math.round(P/2);z++){const u=Math.log((f-z)/P),v=C[z]-110*u*u;if(v>m){m=v;q=z}}C[f]=O[f]+m;L[f]=q}
+let e=F-1;for(let f=Math.max(0,Math.round(F-P*1.2));f<F;f++)if(C[f]>C[e])e=f;const bs=[];for(let f=e;f>=0;f=L[f])bs.unshift(f);while(bs[0]>P*.9)bs.unshift(Math.round(bs[0]-P));
+const near=(f,w,a)=>{let m=0;for(let z=Math.max(0,f-w);z<=Math.min(F-1,f+w);z++)m=Math.max(m,a[z]);return m};
+const l=bs.map(f=>{let g=f;for(let z=f-3;z<=f+3;z++)if(z>=0&&z<F&&O[z]>O[g]*1.05)g=z;return[g/FPS,.62+.38*Math.min(1,near(g,6,kick)),1]});
+for(let f=4,q=-99;f<F-4;f++)if(O[f]>2.2&&kick[Math.min(F-1,f+1)]>.5&&f-q>9&&O[f]>=near(f,5,O)&&!l.some(h=>h[2]&&Math.abs(h[0]*FPS-f)<9)){l.push([f/FPS,.5,0]);q=f}
+l.sort((a,b)=>a[0]-b[0]);let z=-8;const top=l.map(h=>h[1]).sort((a,b)=>b-a)[Math.floor(l.length*.25)];for(const h of l)if(h[2]&&h[1]>=top&&h[0]-z>=14){h[2]=3;z=h[0]}l.bpm=60*FPS/P;l.O=O;return l}
 function beat(dt,now){const id=sound.cur(),B=bt,s=dt/60;if(id!==B.id){B.id=id;B.d=B.h=null;B.k=-1;if(id)measured(sound.src(id)).then(d=>{if(B.id===id){B.h=findHits(d);B.d=d}},()=>{})}
-const live=!!(id&&B.h&&B.h.length);B.on+=((live?1:0)-B.on)*(1-Math.exp(-s*3));let e=0,a=0;
-if(live){B.ck+=s;const g=sound.el(id).currentTime-B.ck;B.ck+=Math.abs(g)>.12?g:g*Math.min(1,s*6);const t=B.ck,h=B.h;let k=-1;for(let q=0;q<h.length&&h[q][0]<=t;q++)k=q;
-/* swell: quick but round rise, long fall. draw: the short breath before the next kick */
-for(let q=Math.max(0,k-1);q<=k;q++){const u=t-h[q][0];e=Math.max(e,(1-Math.exp(-u*38))*Math.exp(-u*3.6)*1.18*h[q][1])}
-const nx=h[k+1];if(nx){const u=1-Math.min(1,(nx[0]-t)/.24);a=u*u*(3-2*u)*nx[1]}
-if(k!==B.k){if(k===B.k+1&&k>=0&&t-h[k][0]<.2){let c=null;for(const m of discs){const b=m.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight){c=b;break}}B.ox=c?c.left+c.width/2:W/2;B.oy=c?c.top+c.height/2:innerHeight*.45;B.rings.push({x:B.ox,y:B.oy,t:0,g:h[k][1]});if(B.rings.length>4)B.rings.shift();
-if(k%4===0)B.turn=B.turn>0?-1:1;if(h[k][2]===2){sky.style.setProperty('--lx',B.ox/W*100+'%');fl=Math.max(fl,.36)}if(h[k][2]===3)strike()}B.k=k}next=now+4000}
-B.e+=(e-B.e)*(1-Math.exp(-s*45));B.a+=(a-B.a)*(1-Math.exp(-s*30));for(const q of B.rings)q.t+=s;B.rings=B.rings.filter(q=>q.t<1.7);
-const p=B.e*B.on*PULSE,go=p>.004;for(const m of moving){if(go&&m.v){m.s=true;m.e.style.scale=(1+p*.011).toFixed(5);m.e.style.translate='0 '+(-p*2.5).toFixed(2)+'px'}else if(m.s){m.s=false;m.e.style.scale='';m.e.style.translate=''}}
-rc.style.scale=go?(1+p*.03).toFixed(4):''}
+const live=!!(id&&B.h&&B.h.length);B.on+=((live?1:0)-B.on)*(1-Math.exp(-s*(live?5:3)));let e=0,a=0;
+if(live){B.ck+=s;const g=sound.el(id).currentTime-B.ck;B.ck+=Math.abs(g)>.1?g:g*Math.min(1,s*8);const t=B.ck,h=B.h;let k=-1;for(let q=0;q<h.length&&h[q][0]<=t+.012;q++)k=q;
+for(let q=Math.max(0,k-1);q<=k;q++)e=Math.max(e,Math.exp(-Math.max(0,t-h[q][0])*5.2)*h[q][1]);
+const nx=h[k+1];if(nx){const w=nx[0]-t;if(w<.045)e=Math.max(e,(1-w/.045)*nx[1]);const u=1-Math.min(1,w/.2);a=u*u*(3-2*u)}
+if(k!==B.k){if(k===B.k+1&&k>=0&&t-h[k][0]<.15){let c=null;for(const m of discs){const b=m.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight){c=b;break}}if(h[k][2]){B.rings.push({x:c?c.left+c.width/2:W/2,y:c?c.top+c.height/2:innerHeight*.45,t:0,g:h[k][1]});if(B.rings.length>3)B.rings.shift()}if(k%8===0)B.turn=B.turn>0?-1:1;if(h[k][2]===3)strike()}B.k=k}next=now+4000;
+const D=B.d,p=Math.max(0,Math.min(D.F-1.001,(t+.012)*D.FPS)),i=Math.floor(p),w=p-i;for(let b=0;b<BN;b++){const g=D.out[i*BN+b]*(1-w)+D.out[Math.min(D.F-1,i+1)*BN+b]*w;B.lv[b]+=(g-B.lv[b])*(1-Math.exp(-s*(g>B.lv[b]?42:7.5)))}}
+else for(let b=0;b<BN;b++)B.lv[b]*=Math.exp(-s*5);
+B.e=e>B.e?B.e+(e-B.e)*(1-Math.exp(-s*110)):e;B.a+=(a-B.a)*(1-Math.exp(-s*30));for(const q of B.rings)q.t+=s;B.rings=B.rings.filter(q=>q.t<1.3);
+const p=B.e*B.on*PULSE,go=p>.004;for(const m of moving){if(go&&m.v){m.s=true;m.e.style.scale=(1+p*.014).toFixed(5)}else if(m.s){m.s=false;m.e.style.scale=''}}
+rc.style.scale=go?(1+p*.045).toFixed(4):'';bars(s)}
+/* visualizer: thin lines like rain that stand up from the ground, bass in the middle, with a drop on top of each that falls back down */
+const eq=document.getElementById('eq'),ex=eq.getContext('2d');let EW=0,EH=0,EN=0,tipY,tipV,vary,grad,halo,clean=true;
+function eqSize(){const d=Math.min(2,devicePixelRatio||1);EW=eq.clientWidth;EH=eq.clientHeight;eq.width=EW*d;eq.height=EH*d;ex.setTransform(d,0,0,d,0,0);EN=Math.max(20,Math.floor(EW/(EW<700?7:10)));tipY=new Float32Array(EN);tipV=new Float32Array(EN);vary=Float32Array.from({length:EN},(_,q)=>.86+.14*Math.sin(q*2.4)*Math.cos(q*.71));
+grad=ex.createLinearGradient(0,EH,0,0);[[0,.62],[.18,.5],[.5,.2],[1,.04]].forEach(q=>grad.addColorStop(q[0],'rgba(255,255,255,'+q[1]+')'));halo=ex.createLinearGradient(0,EH,0,EH*.25);halo.addColorStop(0,'rgba(255,255,255,.16)');halo.addColorStop(1,'rgba(255,255,255,0)')}
+eqSize();addEventListener('resize',()=>{if(eq.clientWidth!==EW)eqSize()});
+const level=u=>{const p=Math.min(BN-1.001,Math.max(0,u*(BN-1))),i=Math.floor(p),w=p-i,k=w*w*(3-2*w);return bt.lv[i]*(1-k)+bt.lv[i+1]*k};
+function bars(s){const on=bt.on*PULSE;if(on<.004){if(!clean){ex.clearRect(0,0,EW,EH);tipY.fill(0);clean=true}return}clean=false;ex.clearRect(0,0,EW,EH);const dx=EW/EN,mid=(EN-1)/2,boost=.8+bt.e*.32,hs=[];
+for(let q=0;q<EN;q++){const u=Math.abs(q-mid)/mid,v=Math.pow(level(u*.96),1.25)*vary[q]*(1-u*.35);hs.push(Math.max(1.5,v*EH*.74*boost*on));if(hs[q]>=tipY[q]){tipY[q]=hs[q];tipV[q]=0}else{tipV[q]+=EH*2.1*s;tipY[q]=Math.max(hs[q],tipY[q]-tipV[q]*s)}}
+ex.lineCap='round';const path=()=>{ex.beginPath();for(let q=0;q<EN;q++){const X=(q+.5)*dx;ex.moveTo(X,EH+4);ex.lineTo(X,EH-hs[q])}};
+path();ex.strokeStyle=halo;ex.globalAlpha=on*(.35+bt.e*.65);ex.lineWidth=dx*.95;ex.stroke();ex.strokeStyle=grad;ex.globalAlpha=on*(.72+bt.e*.28);ex.lineWidth=EW<700?1.5:2;ex.stroke();
+ex.beginPath();for(let q=0;q<EN;q++){const X=(q+.5)*dx,Y=EH-tipY[q]-7;ex.moveTo(X,Y);ex.lineTo(X,Y-1.5-Math.min(9,tipV[q]*.02))}ex.strokeStyle='#fff';ex.globalAlpha=on*(.5+bt.e*.4);ex.stroke();ex.globalAlpha=1}
 function loop(now){const dt=Math.min(50,now-T)/16.7;T=now;if(!still)beat(dt,now);const y=scrollY;vel+=((y-sy)-vel)*.2;sy=y;
 force+=((window.storm?1:0)-force)*.03*dt;wind+=((mx*7+1.2+force*4*(1-bt.on)+bt.turn*bt.on*2.6)-wind)*.04*dt;
-x.clearRect(0,0,W,H);x.strokeStyle='#fff';const kk=bt.e*bt.on*PULSE,sp=(1+force*.25*(1-bt.on))*(1-bt.on*.5-bt.a*bt.on*.3+kk*1.7),RG=bt.rings.map(q=>({x:q.x,y:q.y,r:Math.max(W,innerHeight)*.95*(1-Math.exp(-q.t*1.9)),w:46+q.t*70,f:q.g*Math.pow(1-q.t/1.7,1.5)*PULSE})),glow=[],lift=Math.max(-14,Math.min(14,vel*.35));
-drops.forEach((D,k)=>{const L=LAY[k];x.globalAlpha=Math.min(.6,L.a*(1+force*.6)*(1+kk*.7)+fl*.18);x.lineWidth=L.w*(1+kk*.25);x.beginPath();for(const d of D){const v=L.v*d.j*sp,vy=v+lift*(k+1)/3,vx=-wind*v/14,s=L.l*d.j*(1-bt.a*bt.on*.35+kk*.7)/v;let px=d.x,py=d.y;for(const R of RG){const ex=px-R.x,ey=py-R.y,ds=Math.hypot(ex,ey)||1,z=(ds-R.r)/R.w;if(z>-2.4&&z<2.4){const g=Math.exp(-z*z)*R.f;px+=ex/ds*g*(9+k*9);py+=ey/ds*g*(9+k*9);if(g>.07)glow.push(px,py,vx*s,vy*s,g*(.4+k*.3),L.w)}}x.moveTo(px,py);x.lineTo(px-vx*s,py-vy*s);d.y+=vy*dt;d.x+=vx*dt;if(d.y>H+60){d.y=-60;d.x=Math.random()*W*1.3}else if(d.y<-90){d.y=H+50;d.x=Math.random()*W*1.3}if(d.x<-40)d.x+=W*1.3;else if(d.x>W*1.35)d.x-=W*1.3}x.stroke()});
+x.clearRect(0,0,W,H);x.strokeStyle='#fff';const kk=bt.e*bt.on*PULSE,sp=(1+force*.25*(1-bt.on))*(1-bt.on*.55-bt.a*bt.on*.25+kk*2.3),RG=bt.rings.map(q=>({x:q.x,y:q.y,r:Math.max(W,innerHeight)*(1-Math.exp(-q.t*2.6)),w:42+q.t*60,f:q.g*Math.pow(1-q.t/1.3,1.4)*PULSE})),glow=[],lift=Math.max(-14,Math.min(14,vel*.35));
+drops.forEach((D,k)=>{const L=LAY[k];x.globalAlpha=Math.min(.6,L.a*(1+force*.6)*(1+kk*.7)+fl*.18);x.lineWidth=L.w*(1+kk*.25);x.beginPath();for(const d of D){const v=L.v*d.j*sp,vy=v+lift*(k+1)/3,vx=-wind*v/14,s=L.l*d.j*(1+bt.on*(level(Math.min(1,Math.abs(d.x/W-.5)*2))*1.5-.45)+kk*.5)/v;let px=d.x,py=d.y;for(const R of RG){const ex=px-R.x,ey=py-R.y,ds=Math.hypot(ex,ey)||1,z=(ds-R.r)/R.w;if(z>-2.4&&z<2.4){const g=Math.exp(-z*z)*R.f;px+=ex/ds*g*(9+k*9);py+=ey/ds*g*(9+k*9);if(g>.07)glow.push(px,py,vx*s,vy*s,g*(.4+k*.3),L.w)}}x.moveTo(px,py);x.lineTo(px-vx*s,py-vy*s);d.y+=vy*dt;d.x+=vx*dt;if(d.y>H+60){d.y=-60;d.x=Math.random()*W*1.3}else if(d.y<-90){d.y=H+50;d.x=Math.random()*W*1.3}if(d.x<-40)d.x+=W*1.3;else if(d.x>W*1.35)d.x-=W*1.3}x.stroke()});
 if(glow.length){x.lineCap='round';for(let b=0;b<4;b++){x.globalAlpha=[.16,.32,.52,.8][b];x.lineWidth=[1,1.2,1.5,1.9][b];x.beginPath();for(let q=0;q<glow.length;q+=6){const g=glow[q+4];if(Math.min(3,Math.floor(g*4.2))===b){x.moveTo(glow[q],glow[q+1]);x.lineTo(glow[q]-glow[q+2]*1.15,glow[q+1]-glow[q+3]*1.15)}}x.stroke()}x.lineCap='butt'}
-for(const R of RG){const g=x.createRadialGradient(R.x,R.y,Math.max(0,R.r-R.w*1.6),R.x,R.y,R.r+R.w*.7);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.72,'rgba(255,255,255,'+(R.f*.075).toFixed(3)+')');g.addColorStop(1,'rgba(255,255,255,0)');x.globalAlpha=1;x.fillStyle=g;x.fillRect(0,0,W,H)}
 if(bolts.length){x.lineCap='round';x.lineJoin='round';for(const b of bolts){x.globalAlpha=Math.max(0,b.t)*.9;for(const g of[[b.w*7,.1],[b.w*2.6,.3],[b.w,1]]){x.lineWidth=g[0];x.globalAlpha=Math.max(0,b.t)*g[1];x.beginPath();b.p.forEach((q,k)=>k?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke()}b.t-=.045*dt}bolts=bolts.filter(b=>b.t>0)}
 x.globalAlpha=1;fl=Math.max(0,fl-.035*dt);sky.style.opacity=Math.min(.75,fl*fl*.75+kk*kk*.05).toFixed(3);
 if(!still&&now>next){strike();next=now+(window.storm?5000+Math.random()*5000:9000+Math.random()*10000)}
@@ -376,8 +398,8 @@ if(live){ck+=dt;const e=u.currentTime-ck;ck+=Math.abs(e)>.12?e:e*Math.min(1,dt*6
 if(live&&D){const p=Math.max(0,Math.min(D.F-1.001,ck*D.FPS)),i0=Math.floor(p),w=p-i0;for(let b=0;b<B;b++){const g=D.out[i0*B+b]*(1-w)+D.out[Math.min(D.F-1,i0+1)*B+b]*w;lv[b]+=(g-lv[b])*(1-Math.exp(-dt*(g>lv[b]?34:9)))}
 if(i0<lastF||i0-lastF>20)lastF=i0;let k=0;for(let q=lastF+1;q<=i0;q++)k=Math.max(k,D.kick[q]);lastF=i0;pul=Math.max(pul*Math.exp(-dt*7),k>.3?k:0)}
 else{for(let b=0;b<B;b++){const g=live?.3+.22*Math.sin(ph*(2.1+b*.13)+b*.7):0;lv[b]+=(g-lv[b])*(1-Math.exp(-dt*6))}pul*=Math.exp(-dt*6)}
-soft+=(pul*amp-soft)*(1-Math.exp(-dt*(pul*amp>soft?26:9)));f.style.setProperty('--p',soft.toFixed(3));
-const h=new Float32Array(N);for(let q=0;q<N;q++){const o=Math.abs(q-(B-1)),k0=lv[Math.max(0,o-1)],k1=lv[o],k2=lv[Math.min(B-1,o+1)],e=Math.pow(Math.cos(o/(B-1)*Math.PI/2),.55);h[q]=.9+(k0*.22+k1*.56+k2*.22)*e*(H*.43)*(1+pul*.16)*amp+Math.sin(ph*1.6+q*.34)*.7*e}
+soft=bt.id===id?bt.e*bt.on:soft*Math.exp(-dt*6);f.style.setProperty('--p',soft.toFixed(3));
+const h=new Float32Array(N);for(let q=0;q<N;q++){const o=Math.abs(q-(B-1)),k0=lv[Math.max(0,o-1)],k1=lv[o],k2=lv[Math.min(B-1,o+1)],e=Math.pow(Math.cos(o/(B-1)*Math.PI/2),.55);h[q]=.9+(k0*.22+k1*.56+k2*.22)*e*(H*.43)*(1+soft*.2)*amp+Math.sin(ph*1.6+q*.34)*.7*e}
 ph+=0;tail.unshift(h);if(tail.length>19)tail.pop();
 x.clearRect(0,0,W,H);x.lineJoin='round';
 [[18,.10],[12,.17],[6,.28]].forEach(q=>{const t=tail[q[0]];if(!t)return;const z=t.map(a=>a*(1+q[0]*.011)+q[0]*.12*amp);x.strokeStyle='rgba(255,255,255,'+q[1]*(.25+.75*amp)+')';x.lineWidth=1;x.beginPath();x.moveTo(0,H/2);line(z,1);x.stroke();x.beginPath();x.moveTo(0,H/2);line(z,-1);x.stroke()});
