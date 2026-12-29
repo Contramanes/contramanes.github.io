@@ -116,7 +116,7 @@ main,footer{overflow-x:clip;max-width:100vw}
 @keyframes spin{to{transform:rotate(360deg)}}
 .sleeve:before{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.2),transparent 62%);opacity:.25}
 .feat.playing .sleeve:before{opacity:calc(.22 + var(--p,0)*.78)}
-.track,#now{scale:calc(1 + var(--p,0)*.07);rotate:calc(var(--w,0)*1.7deg);translate:calc(var(--w,0)*9px) calc(var(--p,0)*-5px)}
+.track,#now{will-change:scale,rotate,translate;scale:calc(1 + var(--p,0)*.06);rotate:calc(var(--w,0)*1.3deg);translate:calc(var(--w,0)*9px) calc(var(--p,0)*-5px)}
 .feat .by{font-style:italic;letter-spacing:.3em;font-size:1rem;color:#9a9a9a}
 .feat .song{font-style:italic;font-weight:300;font-size:clamp(2.7rem,6.5vw,4.2rem);line-height:1.1;color:#f2f2f2;margin:.5rem 0 1.2rem;text-shadow:0 0 22px rgba(255,255,255,.14)}
 .song .w{display:inline-block;white-space:nowrap}
@@ -309,7 +309,7 @@ if(matchMedia('(hover:hover)').matches)addEventListener('mousemove',e=>{mx=e.cli
 function bolt(X,Y,ang,len,w,d){const p=[[X,Y]];let a=ang;for(let q=0;q<len;q++){a+=(Math.random()-.5)*1.1;a+=(ang-a)*.35;X+=Math.cos(a)*H*.028;Y+=Math.sin(a)*H*.028;p.push([X,Y]);if(d<2&&Math.random()<.13)bolt(X,Y,ang+(Math.random()-.5)*1.7,Math.floor(len*.4),w*.45,d+1)}bolts.push({p,w,t:1})}
 function strike(){const X=W*(.12+Math.random()*.76);bolts=[];bolt(X,-10,Math.PI/2+(Math.random()-.5)*.5,16+Math.floor(Math.random()*12),2.6,0);sky.style.setProperty('--lx',X/W*100+'%');fl=1;root.classList.add('flash');setTimeout(()=>root.classList.remove('flash'),150)}
 /* beat: the tempo of the song is tracked once, then the covers and the title in the music section shake on its kicks; the rain is not touched. PULSE = strength (0 = off) */
-const PULSE=1,BN=24,bt={e:0,a:0,on:0,id:'',d:null,h:null,ck:0,rings:[]},shake=[document.getElementById('vp'),document.getElementById('now')];
+const PULSE=1,BN=24,bt={e:0,e1:0,s:0,v:0,a:0,on:0,id:'',d:null,h:null,ck:0,rings:[]},shake=[document.getElementById('vp'),document.getElementById('now')];
 /* beat tracker: onset curve, tempo by autocorrelation, then the best even chain of beats through the song. then the kicks: every place where the deep bass (45-170 Hz) jumps up. returns [second, strength, kind], kind 3 = with lightning */
 function findHits(d){const{F,FPS,out,B,kick}=d,o=new Float32Array(F),O=new Float32Array(F);
 for(let f=2;f<F;f++){let v=0;for(let b=0;b<B;b++)v+=Math.max(0,out[f*B+b]-out[(f-2)*B+b])*(b<7?1.8:b<15?1:.8);o[f-1]=v}
@@ -325,11 +325,13 @@ const hs=pk.map(f=>J[f]).sort((a,b)=>b-a),full=hs[Math.floor(hs.length*.12)]||1,
 l.beats=bs.map(f=>f/FPS);let z=-8;const top=l.map(h=>h[1]).sort((a,b)=>b-a)[Math.floor(l.length*.25)];for(const h of l)if(h[2]&&h[1]>=top&&h[0]-z>=14){h[2]=3;z=h[0]}l.bpm=60*FPS/P;l.O=O;return l}
 function beat(dt,now){const id=sound.cur(),B=bt,s=dt/60;if(id!==B.id){B.id=id;B.d=B.h=null;if(id)measured(sound.src(id)).then(d=>{if(B.id===id){B.h=findHits(d);B.d=d}},()=>{})}
 const live=!!(id&&B.h&&B.h.length);B.on+=((live?1:0)-B.on)*(1-Math.exp(-s*(live?5:3)));let e=0,o=0;
-if(live){B.ck+=s;const g=sound.el(id).currentTime-B.ck;B.ck+=Math.abs(g)>.1?g:g*Math.min(1,s*8);const t=B.ck,h=B.h;let k=-1;for(let q=0;q<h.length&&h[q][0]<=t+.012;q++)k=q;
-for(let q=Math.max(0,k-1);q<=k;q++){const v=Math.max(0,t-h[q][0]);e=Math.max(e,Math.exp(-v*6.5)*h[q][1]);o+=(q%2?1:-1)*h[q][1]*Math.exp(-v*5.5)*Math.sin(v*24)}
-const nx=h[k+1];if(nx){const w=nx[0]-t;if(w<.045)e=Math.max(e,(1-w/.045)*nx[1])}}
-B.e=e>B.e?B.e+(e-B.e)*(1-Math.exp(-s*110)):e;for(const q of B.rings)q.t+=s;B.rings=B.rings.filter(q=>q.t<1.3);
-const p=(B.e*B.on*PULSE).toFixed(3),w=(o*B.on*PULSE).toFixed(3);if(p!==B.p||w!==B.w){B.p=p;B.w=w;for(const m of shake){m.style.setProperty('--p',p);m.style.setProperty('--w',w)}}}
+if(live){B.ck+=s;const g=sound.el(id).currentTime-B.ck;B.ck+=Math.abs(g)>.1?g:g*Math.min(1,s*8);const t=B.ck+.09,h=B.h;let k=-1;for(let q=0;q<h.length&&h[q][0]<=t+.012;q++)k=q;
+if(k>=0){const v=t-h[k][0],g=Math.min(1,h[k][1]);e=g*Math.exp(-v*3.6);o=(k%2?1:-1)*g*Math.exp(-v*1.3)}}
+/* two soft steps for the push, a damped spring for the sway: no jumps, only glides */
+const c=1-Math.exp(-s*15);B.e1+=(e*1.8-B.e1)*c;B.e+=(B.e1-B.e)*c;
+for(let q=0;q<4;q++){B.v+=((o-B.s)*70-B.v*12.5)*s/4;B.s+=B.v*s/4}
+for(const q of B.rings)q.t+=s;B.rings=B.rings.filter(q=>q.t<1.3);
+const p=(B.e*B.on*PULSE).toFixed(4),w=(B.s*B.on*PULSE).toFixed(4);if(p!==B.p||w!==B.w){B.p=p;B.w=w;for(const m of shake){m.style.setProperty('--p',p);m.style.setProperty('--w',w)}}}
 function loop(now){const dt=Math.min(50,now-T)/16.7;T=now;if(!still)beat(dt,now);const y=scrollY;vel+=((y-sy)-vel)*.2;sy=y;
 wind+=((mx*7+1.2)-wind)*.04*dt;
 x.clearRect(0,0,W,H);x.strokeStyle='#fff';const RG=bt.rings.map(q=>({x:q.x,y:q.y,r:Math.max(W,innerHeight)*(1-Math.exp(-q.t*2.6)),w:42+q.t*60,f:q.g*Math.pow(1-q.t/1.3,1.4)*PULSE})),glow=[],lift=Math.max(-14,Math.min(14,vel*.35));
