@@ -116,7 +116,7 @@ main,footer{overflow-x:clip;max-width:100vw}
 @keyframes spin{to{transform:rotate(360deg)}}
 .sleeve:before{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.2),transparent 62%);opacity:.25}
 .feat.playing .sleeve:before{opacity:calc(.22 + var(--p,0)*.78)}
-.sleeve{scale:calc(1 + var(--p,0)*.03)}
+.sleeve{scale:calc(1 + var(--p,0)*.045)}
 .feat .by{font-style:italic;letter-spacing:.3em;font-size:1rem;color:#9a9a9a}
 .feat .song{font-style:italic;font-weight:300;font-size:clamp(2.7rem,6.5vw,4.2rem);line-height:1.1;color:#f2f2f2;margin:.5rem 0 1.2rem;text-shadow:0 0 22px rgba(255,255,255,.14)}
 .song .w{display:inline-block;white-space:nowrap}
@@ -150,6 +150,12 @@ main,footer{overflow-x:clip;max-width:100vw}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}h1{-webkit-mask:none;mask:none}.mag,.line,.reveal,.song .c{opacity:1!important;transform:none!important;filter:none!important}.reveal h2,.reveal .video{-webkit-clip-path:none;clip-path:none}#bloom{height:100vh}}
 .follow{text-align:center;margin-top:4rem}
 .follow p{font-style:italic;font-size:clamp(1.2rem,2.6vw,1.5rem);color:#a9a9a9;margin-bottom:1.4rem}
+.hint{display:none}
+@media (hover:hover) and (pointer:fine){.hint{display:block;margin-top:1rem;font-style:italic;font-size:1rem;letter-spacing:.16em;color:#8f8f8f;transition:color .3s}.hint.nudge{color:#fff;animation:nudge .45s ease}
+#fol,#fol:hover{background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03));color:#ececec;justify-content:center;cursor:pointer}#fol:hover{border-color:rgba(255,255,255,.55)}#fol:hover>svg{fill:#ececec}#fol{user-select:none;-webkit-user-select:none;scale:calc(1 - var(--h,0)*.045);box-shadow:0 0 calc(var(--h,0)*46px) rgba(255,255,255,calc(var(--h,0)*.38))}#fol.done{animation:pop .7s cubic-bezier(.2,.9,.25,1)}
+#fol .fill{position:absolute;inset:-1px;border-radius:inherit;display:flex;align-items:center;justify-content:center;gap:.7rem;padding:inherit;background:linear-gradient(180deg,#fff,#cfcfcf);color:#050505;pointer-events:none;clip-path:inset(0 calc(100% - var(--h,0)*100%) 0 0 round 999px)}#fol .fill svg{fill:#050505}}
+@keyframes pop{0%{scale:.955}35%{scale:1.09}65%{scale:.985}100%{scale:1}}
+@keyframes nudge{0%,100%{translate:0}25%{translate:-5px}75%{translate:5px}}
 .contact{text-align:center}
 .contact p{font-style:italic;font-size:clamp(1.2rem,2.6vw,1.5rem);color:#a9a9a9;margin-bottom:2.2rem}
 .contact .btn{display:inline-flex}
@@ -213,7 +219,7 @@ main,footer{overflow-x:clip;max-width:100vw}
 <button class="arrow" id="next" aria-label="Next">&rarr;</button>
 </div>
 <div class="dots" id="dots"></div>
-<div class="follow"><p data-t="fnote">Don't miss the next song</p><a class="btn" href="https://open.spotify.com/artist/1gAFrrRgn7f2JCgN8zelrH" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm5.5 17.3a.75.75 0 0 1-1 .25c-2.8-1.7-6.4-2.1-10.6-1.2a.75.75 0 1 1-.3-1.5c4.6-1 8.6-.6 11.7 1.3.4.2.5.7.2 1.1zm1.5-3.2a.94.94 0 0 1-1.3.3c-3.2-2-8.1-2.5-11.9-1.4a.94.94 0 1 1-.5-1.8c4.3-1.3 9.7-.7 13.4 1.6.4.3.6.9.3 1.3zm.1-3.4C15.3 8.5 8.9 8.3 5.2 9.4a1.1 1.1 0 1 1-.7-2.1c4.3-1.3 11.3-1 15.7 1.6a1.1 1.1 0 0 1-1.1 1.8z"/></svg><span data-t="follow">follow on spotify</span></a></div>
+<div class="follow"><p data-t="fnote">Don't miss the next song</p><a class="btn" id="fol" draggable="false" href="https://open.spotify.com/artist/1gAFrrRgn7f2JCgN8zelrH" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm5.5 17.3a.75.75 0 0 1-1 .25c-2.8-1.7-6.4-2.1-10.6-1.2a.75.75 0 1 1-.3-1.5c4.6-1 8.6-.6 11.7 1.3.4.2.5.7.2 1.1zm1.5-3.2a.94.94 0 0 1-1.3.3c-3.2-2-8.1-2.5-11.9-1.4a.94.94 0 1 1-.5-1.8c4.3-1.3 9.7-.7 13.4 1.6.4.3.6.9.3 1.3zm.1-3.4C15.3 8.5 8.9 8.3 5.2 9.4a1.1 1.1 0 1 1-.7-2.1c4.3-1.3 11.3-1 15.7 1.6a1.1 1.1 0 0 1-1.1 1.8z"/></svg><span data-t="follow">follow on spotify</span></a><small class="hint" id="hint" data-t="hold">press and hold</small></div>
 </section>
 <section class="reveal contact">
 <h2 data-t="contact">Contact</h2>
@@ -226,13 +232,13 @@ main,footer{overflow-x:clip;max-width:100vw}
 <script>
 /* language: follows the visitor's system language (de, ru, uk), everyone else sees English. to test: add ?lang=ru to the address */
 const TEXT={
-de:{fnote:'Verpass den nächsten Song nicht',follow:'auf spotify folgen',listen:'Anhören',about:'Über CØNTRA',video:'Video',music:'Musik',contact:'Kontakt',play:'anhören',pause:'pause',retry:'nochmal',open:'in spotify öffnen',write:'schreib mir',collab:'Für Collabs, Features & Bookings',
+de:{hold:'gedrückt halten',thx:'danke!',fnote:'Verpass den nächsten Song nicht',follow:'auf spotify folgen',listen:'Anhören',about:'Über CØNTRA',video:'Video',music:'Musik',contact:'Kontakt',play:'anhören',pause:'pause',retry:'nochmal',open:'in spotify öffnen',write:'schreib mir',collab:'Für Collabs, Features & Bookings',
 a1:'CØNTRA ist ein Künstler mit aserbaidschanisch-georgischen Wurzeln aus Linz, Österreich. Er schreibt und rappt auf Russisch und verbindet klassischen Boom Bap mit roher Underground-Atmosphäre.',
 a2:'Seine Musik dreht sich um Liebe in all ihren Formen: Nähe, Verlust und alles, was ungesagt bleibt. Ruhiger Vortrag, dichte Texte und nächtliche Stimmung machen seine Tracks ehrlich und unverwechselbar.'},
-ru:{fnote:'Не пропусти следующий трек',follow:'подписаться в spotify',listen:'Слушать',about:'Об артисте',video:'Видео',music:'Музыка',contact:'Контакты',play:'слушать',pause:'пауза',retry:'ещё раз',open:'открыть в spotify',write:'написать мне',collab:'Коллаборации, фиты и выступления',
+ru:{hold:'нажми и удерживай',thx:'спасибо!',fnote:'Не пропусти следующий трек',follow:'подписаться в spotify',listen:'Слушать',about:'Об артисте',video:'Видео',music:'Музыка',contact:'Контакты',play:'слушать',pause:'пауза',retry:'ещё раз',open:'открыть в spotify',write:'написать мне',collab:'Коллаборации, фиты и выступления',
 a1:'CØNTRA — артист азербайджанско-грузинского происхождения из Линца, Австрия. Он пишет и читает рэп на русском языке, соединяя классический бум-бэп с сырой андеграундной атмосферой.',
 a2:'Его музыка о любви во всех её проявлениях: близость, потеря и всё, что осталось невысказанным. Сдержанная подача, плотные тексты и ночное настроение делают его треки честными и узнаваемыми.'},
-uk:{fnote:'Не пропусти наступний трек',follow:'підписатися в spotify',listen:'Слухати',about:'Про артиста',video:'Відео',music:'Музика',contact:'Контакти',play:'слухати',pause:'пауза',retry:'ще раз',open:'відкрити в spotify',write:'написати мені',collab:'Колаборації, фіти та виступи',
+uk:{hold:'натисни й утримуй',thx:'дякую!',fnote:'Не пропусти наступний трек',follow:'підписатися в spotify',listen:'Слухати',about:'Про артиста',video:'Відео',music:'Музика',contact:'Контакти',play:'слухати',pause:'пауза',retry:'ще раз',open:'відкрити в spotify',write:'написати мені',collab:'Колаборації, фіти та виступи',
 a1:'CØNTRA — артист азербайджансько-грузинського походження з Лінца, Австрія. Він пише та читає реп російською мовою, поєднуючи класичний бум-беп із сирою андеграундною атмосферою.',
 a2:'Його музика про любов у всіх її проявах: близькість, втрата і все, що залишилося невисловленим. Стримана подача, щільні тексти та нічний настрій роблять його треки чесними й впізнаваними.'}};
 const LANG=(()=>{const f=new URLSearchParams(location.search).get('lang'),w=f?[f]:navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'];for(const a of w){const k=String(a).slice(0,2).toLowerCase();if(k==='en'||TEXT[k])return k}return'en'})();
@@ -278,6 +284,18 @@ addEventListener('keydown',e=>{if(e.key==='ArrowLeft')to(Math.round(goal)-1);if(
 function toggle(){const a=songs[cur][0],v=sound.state(a);v===1||v===2?sound.stop():sound.play(a)}
 sound.sub(label);btn.onclick=toggle;addEventListener('resize',size);now.textContent=songs[0][2];size();
 new IntersectionObserver((e,o)=>{if(!e.some(q=>q.isIntersecting))return;o.disconnect();cards.forEach((c,j)=>{c.e.firstChild.src='https://i.scdn.co/image/ab67616d0000b273'+songs[j][1]})},{rootMargin:'700px 0px'}).observe(vp);ready(()=>near(vp,1200,()=>{warm=true;prep()}))})();
+/* follow button: on a computer press and hold for 2 seconds, on phones (and with the keyboard) a normal link */
+(function(){const b=document.getElementById('fol'),hint=document.getElementById('hint');if(!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+const HOLD=2000,lab=b.querySelector('[data-t]'),top=document.createElement('span');top.className='fill';top.setAttribute('aria-hidden','true');top.append(b.querySelector('svg').cloneNode(true),lab.cloneNode(true));b.append(top);const lab2=top.lastChild,word=lab.textContent;
+let h=0,down=false,done=false,run=false,last=0,miss=false;const text=w=>{lab.textContent=lab2.textContent=w};
+function step(t){const d=Math.min(50,t-last);last=t;if(!done)h=down?Math.min(1,h+d/HOLD):Math.max(0,h-d/420);b.style.setProperty('--h',(h*h*(3-2*h)*.35+h*.65).toFixed(4));if(h>=1&&!done)finish();if(done||(!down&&h<=0)){run=false;return}requestAnimationFrame(step)}
+const go=()=>{if(!run){run=true;last=performance.now();requestAnimationFrame(step)}};
+function finish(){done=true;down=false;b.style.minWidth=b.offsetWidth+'px';text(say('thx','thank you!'));b.classList.add('done');const q=b.getBoundingClientRect();if(!still){bt.rings.push({x:q.left+q.width/2,y:q.top+q.height/2,t:0,g:1.5});fl=Math.max(fl,.42)}
+setTimeout(()=>{const w=window.open(b.href,'_blank');if(w)w.opener=null;else miss=true},350);setTimeout(()=>{done=false;b.classList.remove('done');text(word);go()},3200)}
+b.addEventListener('pointerdown',e=>{if(e.button||e.pointerType!=='mouse'||done)return;down=true;go()});
+const up=()=>{if(!down)return;down=false;if(h<.98){hint.classList.remove('nudge');void hint.offsetWidth;hint.classList.add('nudge')}};
+addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
+b.addEventListener('click',e=>{if(e.detail===0)return;if(miss){miss=false;return}e.preventDefault()})})();
 document.getElementById('yt').onclick=e=>{const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/99n8o4B7b8M?rel=0&modestbranding=1&playsinline=1&autoplay=1';f.title='CØNTRA – Music Video';f.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';f.allowFullscreen=true;e.currentTarget.replaceWith(f)};
 new IntersectionObserver(e=>e.forEach(q=>q.target.classList.toggle('away',!q.isIntersecting))).observe(document.getElementById('nw'));
 const L=document.getElementById('light');addEventListener('mousemove',e=>{L.style.left=e.clientX+'px';L.style.top=e.clientY+'px'});
@@ -290,25 +308,31 @@ let mx=0,wind=0,force=0,sy=scrollY,vel=0,T=performance.now(),next=T+4200,fl=0;
 if(matchMedia('(hover:hover)').matches)addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5});
 function bolt(X,Y,ang,len,w,d){const p=[[X,Y]];let a=ang;for(let q=0;q<len;q++){a+=(Math.random()-.5)*1.1;a+=(ang-a)*.35;X+=Math.cos(a)*H*.028;Y+=Math.sin(a)*H*.028;p.push([X,Y]);if(d<2&&Math.random()<.13)bolt(X,Y,ang+(Math.random()-.5)*1.7,Math.floor(len*.4),w*.45,d+1)}bolts.push({p,w,t:1})}
 function strike(){const X=W*(.12+Math.random()*.76);bolts=[];bolt(X,-10,Math.PI/2+(Math.random()-.5)*.5,16+Math.floor(Math.random()*12),2.6,0);sky.style.setProperty('--lx',X/W*100+'%');fl=1;root.classList.add('flash');setTimeout(()=>root.classList.remove('flash'),150)}
-/* beat: while a song plays, rain, light and page follow its kicks. SHAKE = strength in px (0 = off) */
-const SHAKE=innerWidth<700?3.5:6,bt={p:0,on:0,x:0,y:0,r:0,id:'',d:null,hits:null,ck:0,f:0,side:1,n:0},moving=[...document.querySelectorAll('main>.hero,main>section')].map(e=>({e,v:false,s:false}));
+/* beat: while a song plays, the rain slows down just before a kick, then a soft wave runs through it. PULSE = strength (0 = off) */
+const PULSE=1,bt={e:0,a:0,on:0,id:'',d:null,h:null,ck:0,k:-1,turn:0,rings:[],ox:0,oy:0},moving=[...document.querySelectorAll('main>.hero,main>section')].map(e=>({e,v:false,s:false})),discs=[document.getElementById('sleeve'),document.getElementById('vp')];
 if(!still){const o=new IntersectionObserver(q=>q.forEach(a=>{moving.find(m=>m.e===a.target).v=a.isIntersecting}));moving.forEach(m=>o.observe(m.e))}
-/* hits: 1 = kick, 2 = strong kick with a soft flash (at least 1.6 s apart), 3 = lightning (at least 7 s apart) */
-function findHits(d){const k=d.kick,h=new Uint8Array(d.F),l=[];let q0=-99;for(let f=2;f<d.F-2;f++){if(k[f]<.24||f-q0<15)continue;let m=true;for(let z=Math.max(0,f-8);z<=Math.min(d.F-1,f+8);z++)if(k[z]>k[f]){m=false;break}if(m){l.push(f);q0=f;h[f]=1}}
-const w=l.map(f=>k[f]).sort((a,b)=>b-a),lim=w[Math.floor(w.length*.4)]||1;let a=-999,b=-240;for(const f of l)if(k[f]>=lim){if(f-b>=420){h[f]=3;a=b=f}else if(f-a>=96){h[f]=2;a=f}}return h}
-function beat(dt,now){const id=sound.cur(),B=bt,s=dt/60;if(id!==B.id){B.id=id;B.d=B.hits=null;B.f=-1;if(id)measured(sound.src(id)).then(d=>{if(B.id===id){B.hits=findHits(d);B.d=d}},()=>{})}
-B.p*=Math.exp(-s*6.5);const live=!!(id&&B.d);B.on+=((live?1:0)-B.on)*Math.min(1,s*3);
-if(live){B.ck+=s;const e=sound.el(id).currentTime-B.ck;B.ck+=Math.abs(e)>.12?e:e*Math.min(1,s*6);const i=Math.min(B.d.F-1,Math.floor(B.ck*B.d.FPS));if(B.f<0||i<B.f||i-B.f>20)B.f=i;let h=0,g=0;for(let q=B.f+1;q<=i;q++)if(B.hits[q]){h=Math.max(h,B.hits[q]);g=Math.max(g,B.d.kick[q])}B.f=i;
-if(h){B.p=Math.max(B.p,Math.min(1,.45+g*.55));B.side=-B.side;B.n=now;wind+=B.side*3.2*g;if(h===2){sky.style.setProperty('--lx',(20+Math.random()*60)+'%');fl=Math.max(fl,.5)}if(h===3)strike()}next=now+4000}
-const a=B.p*B.p*SHAKE,t=(now-B.n)/1000;B.x=Math.cos(t*46)*a*B.side;B.y=Math.sin(t*38+1.2)*a*.75;B.r=Math.sin(t*41)*a*.018*B.side;const go=a>.05;
-for(const m of moving){if(go&&m.v){m.s=true;m.e.style.translate=B.x.toFixed(2)+'px '+B.y.toFixed(2)+'px';m.e.style.rotate=B.r.toFixed(3)+'deg'}else if(m.s){m.s=false;m.e.style.translate='';m.e.style.rotate=''}}
-rc.style.scale=B.p>.01?(1+B.p*.035).toFixed(4):''}
+/* kicks as [second, strength, kind]: 1 = kick, 2 = strong (soft glow, at least 1.6 s apart), 3 = lightning (at least 12 s apart) */
+function findHits(d){const k=d.kick,l=[];let q0=-99;for(let f=2;f<d.F-2;f++){if(k[f]<.24||f-q0<17)continue;let m=true;for(let z=Math.max(0,f-8);z<=Math.min(d.F-1,f+8);z++)if(k[z]>k[f]){m=false;break}if(m){l.push([f/d.FPS,.5+k[f]*.5,1]);q0=f}}
+const w=l.map(h=>h[1]).sort((a,b)=>b-a),lim=w[Math.floor(w.length*.35)]||1;let a=-9,b=-6;for(const h of l)if(h[1]>=lim){if(h[0]-b>=12){h[2]=3;a=b=h[0]}else if(h[0]-a>=1.6){h[2]=2;a=h[0]}}return l}
+function beat(dt,now){const id=sound.cur(),B=bt,s=dt/60;if(id!==B.id){B.id=id;B.d=B.h=null;B.k=-1;if(id)measured(sound.src(id)).then(d=>{if(B.id===id){B.h=findHits(d);B.d=d}},()=>{})}
+const live=!!(id&&B.h&&B.h.length);B.on+=((live?1:0)-B.on)*(1-Math.exp(-s*3));let e=0,a=0;
+if(live){B.ck+=s;const g=sound.el(id).currentTime-B.ck;B.ck+=Math.abs(g)>.12?g:g*Math.min(1,s*6);const t=B.ck,h=B.h;let k=-1;for(let q=0;q<h.length&&h[q][0]<=t;q++)k=q;
+/* swell: quick but round rise, long fall. draw: the short breath before the next kick */
+for(let q=Math.max(0,k-1);q<=k;q++){const u=t-h[q][0];e=Math.max(e,(1-Math.exp(-u*38))*Math.exp(-u*3.6)*1.18*h[q][1])}
+const nx=h[k+1];if(nx){const u=1-Math.min(1,(nx[0]-t)/.24);a=u*u*(3-2*u)*nx[1]}
+if(k!==B.k){if(k===B.k+1&&k>=0&&t-h[k][0]<.2){let c=null;for(const m of discs){const b=m.getBoundingClientRect();if(b.bottom>0&&b.top<innerHeight){c=b;break}}B.ox=c?c.left+c.width/2:W/2;B.oy=c?c.top+c.height/2:innerHeight*.45;B.rings.push({x:B.ox,y:B.oy,t:0,g:h[k][1]});if(B.rings.length>4)B.rings.shift();
+if(k%4===0)B.turn=B.turn>0?-1:1;if(h[k][2]===2){sky.style.setProperty('--lx',B.ox/W*100+'%');fl=Math.max(fl,.36)}if(h[k][2]===3)strike()}B.k=k}next=now+4000}
+B.e+=(e-B.e)*(1-Math.exp(-s*45));B.a+=(a-B.a)*(1-Math.exp(-s*30));for(const q of B.rings)q.t+=s;B.rings=B.rings.filter(q=>q.t<1.7);
+const p=B.e*B.on*PULSE,go=p>.004;for(const m of moving){if(go&&m.v){m.s=true;m.e.style.scale=(1+p*.011).toFixed(5);m.e.style.translate='0 '+(-p*2.5).toFixed(2)+'px'}else if(m.s){m.s=false;m.e.style.scale='';m.e.style.translate=''}}
+rc.style.scale=go?(1+p*.03).toFixed(4):''}
 function loop(now){const dt=Math.min(50,now-T)/16.7;T=now;if(!still)beat(dt,now);const y=scrollY;vel+=((y-sy)-vel)*.2;sy=y;
-force+=((window.storm?1:0)-force)*.03*dt;wind+=((mx*7+1.2+force*4)-wind)*.04*dt;
-x.clearRect(0,0,W,H);x.strokeStyle='#fff';const kk=bt.p*bt.on,sp=(1+force*.7)*(1-bt.on*.42+kk*2.1),lift=Math.max(-14,Math.min(14,vel*.35));
-drops.forEach((D,k)=>{const L=LAY[k];x.globalAlpha=Math.min(.6,L.a*(1+force*.6)*(1+kk*1.5)+fl*.18);x.lineWidth=L.w*(1+kk*.7);x.beginPath();for(const d of D){const v=L.v*d.j*sp,vy=v+lift*(k+1)/3,vx=-wind*v/14,s=L.l*d.j*(1+kk*.9)/v;x.moveTo(d.x,d.y);x.lineTo(d.x-vx*s,d.y-vy*s);d.y+=vy*dt;d.x+=vx*dt;if(d.y>H+60){d.y=-60;d.x=Math.random()*W*1.3}else if(d.y<-90){d.y=H+50;d.x=Math.random()*W*1.3}if(d.x<-40)d.x+=W*1.3;else if(d.x>W*1.35)d.x-=W*1.3}x.stroke()});
+force+=((window.storm?1:0)-force)*.03*dt;wind+=((mx*7+1.2+force*4*(1-bt.on)+bt.turn*bt.on*2.6)-wind)*.04*dt;
+x.clearRect(0,0,W,H);x.strokeStyle='#fff';const kk=bt.e*bt.on*PULSE,sp=(1+force*.25*(1-bt.on))*(1-bt.on*.5-bt.a*bt.on*.3+kk*1.7),RG=bt.rings.map(q=>({x:q.x,y:q.y,r:Math.max(W,innerHeight)*.95*(1-Math.exp(-q.t*1.9)),w:46+q.t*70,f:q.g*Math.pow(1-q.t/1.7,1.5)*PULSE})),glow=[],lift=Math.max(-14,Math.min(14,vel*.35));
+drops.forEach((D,k)=>{const L=LAY[k];x.globalAlpha=Math.min(.6,L.a*(1+force*.6)*(1+kk*.7)+fl*.18);x.lineWidth=L.w*(1+kk*.25);x.beginPath();for(const d of D){const v=L.v*d.j*sp,vy=v+lift*(k+1)/3,vx=-wind*v/14,s=L.l*d.j*(1-bt.a*bt.on*.35+kk*.7)/v;let px=d.x,py=d.y;for(const R of RG){const ex=px-R.x,ey=py-R.y,ds=Math.hypot(ex,ey)||1,z=(ds-R.r)/R.w;if(z>-2.4&&z<2.4){const g=Math.exp(-z*z)*R.f;px+=ex/ds*g*(9+k*9);py+=ey/ds*g*(9+k*9);if(g>.07)glow.push(px,py,vx*s,vy*s,g*(.4+k*.3),L.w)}}x.moveTo(px,py);x.lineTo(px-vx*s,py-vy*s);d.y+=vy*dt;d.x+=vx*dt;if(d.y>H+60){d.y=-60;d.x=Math.random()*W*1.3}else if(d.y<-90){d.y=H+50;d.x=Math.random()*W*1.3}if(d.x<-40)d.x+=W*1.3;else if(d.x>W*1.35)d.x-=W*1.3}x.stroke()});
+if(glow.length){x.lineCap='round';for(let b=0;b<4;b++){x.globalAlpha=[.16,.32,.52,.8][b];x.lineWidth=[1,1.2,1.5,1.9][b];x.beginPath();for(let q=0;q<glow.length;q+=6){const g=glow[q+4];if(Math.min(3,Math.floor(g*4.2))===b){x.moveTo(glow[q],glow[q+1]);x.lineTo(glow[q]-glow[q+2]*1.15,glow[q+1]-glow[q+3]*1.15)}}x.stroke()}x.lineCap='butt'}
+for(const R of RG){const g=x.createRadialGradient(R.x,R.y,Math.max(0,R.r-R.w*1.6),R.x,R.y,R.r+R.w*.7);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.72,'rgba(255,255,255,'+(R.f*.075).toFixed(3)+')');g.addColorStop(1,'rgba(255,255,255,0)');x.globalAlpha=1;x.fillStyle=g;x.fillRect(0,0,W,H)}
 if(bolts.length){x.lineCap='round';x.lineJoin='round';for(const b of bolts){x.globalAlpha=Math.max(0,b.t)*.9;for(const g of[[b.w*7,.1],[b.w*2.6,.3],[b.w,1]]){x.lineWidth=g[0];x.globalAlpha=Math.max(0,b.t)*g[1];x.beginPath();b.p.forEach((q,k)=>k?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke()}b.t-=.045*dt}bolts=bolts.filter(b=>b.t>0)}
-x.globalAlpha=1;fl=Math.max(0,fl-.035*dt);sky.style.opacity=Math.min(.75,fl*fl*.75+kk*kk*.07).toFixed(3);
+x.globalAlpha=1;fl=Math.max(0,fl-.035*dt);sky.style.opacity=Math.min(.75,fl*fl*.75+kk*kk*.05).toFixed(3);
 if(!still&&now>next){strike();next=now+(window.storm?5000+Math.random()*5000:9000+Math.random()*10000)}
 if(!still&&y<H){const q=y/innerHeight;nw.style.transform='translate3d('+(-mx*18).toFixed(1)+'px,'+(y*.38).toFixed(1)+'px,0) scale('+(1+q*.25).toFixed(3)+')';nw.style.opacity=Math.max(0,1-q*1.25).toFixed(3)}
 rose(dt);if(!still)requestAnimationFrame(loop)}
@@ -342,7 +366,7 @@ const mg=q=>Math.hypot(re[q],im[q]);for(let b=0;b<B;b++){const lo=ed[b],hi=ed[b+
 let e=0;for(let q=2;q<=6;q++)e+=mg(q);low[f]=Math.log10(1+e);if(f%90===89)await new Promise(y=>setTimeout(y,0))}
 for(let b=0;b<B;b++){const v=[];for(let f=0;f<F;f+=3)v.push(out[f*B+b]);v.sort((x,y)=>x-y);const l=v[Math.floor(v.length*.12)],h=Math.max(v[Math.floor(v.length*.985)],l+.12);for(let f=0;f<F;f++)out[f*B+b]=Math.pow(Math.max(0,Math.min(1.12,(out[f*B+b]-l)/(h-l))),1.35)}
 const kick=new Float32Array(F);let mx=1e-6;for(let f=4;f<F;f++){kick[f]=Math.max(0,low[f]-low[f-4]);mx=Math.max(mx,kick[f])}for(let f=0;f<F;f++)kick[f]=Math.min(1,kick[f]/mx*1.5);return{B,FPS,F,out,kick}}
-function viz(f,id){const c=document.getElementById('viz'),x=c.getContext('2d'),B=24,N=B*2-1,lv=new Float32Array(B),tail=[];let W,H,D=null,ck=0,last=0,amp=0,pul=0,seen=true,ph=0,run=false,lastF=0;
+function viz(f,id){const c=document.getElementById('viz'),x=c.getContext('2d'),B=24,N=B*2-1,lv=new Float32Array(B),tail=[];let W,H,D=null,ck=0,last=0,amp=0,pul=0,soft=0,seen=true,ph=0,run=false,lastF=0;
 measured(sound.src(id)).then(d=>{D=d},()=>{});
 const size=()=>{const d=Math.min(2,devicePixelRatio||1);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};
 const line=(h,sg)=>{const m=H/2,dx=W/(N-1);for(let q=0;q<N-1;q++){const ax=q*dx,ay=m-sg*h[q],bx=(q+1)*dx,by=m-sg*h[q+1];if(q===0)x.lineTo(ax,ay);x.quadraticCurveTo(ax,ay,(ax+bx)/2,(ay+by)/2)}x.lineTo(W,m-sg*h[N-1])};
@@ -352,7 +376,7 @@ if(live){ck+=dt;const e=u.currentTime-ck;ck+=Math.abs(e)>.12?e:e*Math.min(1,dt*6
 if(live&&D){const p=Math.max(0,Math.min(D.F-1.001,ck*D.FPS)),i0=Math.floor(p),w=p-i0;for(let b=0;b<B;b++){const g=D.out[i0*B+b]*(1-w)+D.out[Math.min(D.F-1,i0+1)*B+b]*w;lv[b]+=(g-lv[b])*(1-Math.exp(-dt*(g>lv[b]?34:9)))}
 if(i0<lastF||i0-lastF>20)lastF=i0;let k=0;for(let q=lastF+1;q<=i0;q++)k=Math.max(k,D.kick[q]);lastF=i0;pul=Math.max(pul*Math.exp(-dt*7),k>.3?k:0)}
 else{for(let b=0;b<B;b++){const g=live?.3+.22*Math.sin(ph*(2.1+b*.13)+b*.7):0;lv[b]+=(g-lv[b])*(1-Math.exp(-dt*6))}pul*=Math.exp(-dt*6)}
-f.style.setProperty('--p',(pul*amp).toFixed(3));
+soft+=(pul*amp-soft)*(1-Math.exp(-dt*(pul*amp>soft?26:9)));f.style.setProperty('--p',soft.toFixed(3));
 const h=new Float32Array(N);for(let q=0;q<N;q++){const o=Math.abs(q-(B-1)),k0=lv[Math.max(0,o-1)],k1=lv[o],k2=lv[Math.min(B-1,o+1)],e=Math.pow(Math.cos(o/(B-1)*Math.PI/2),.55);h[q]=.9+(k0*.22+k1*.56+k2*.22)*e*(H*.43)*(1+pul*.16)*amp+Math.sin(ph*1.6+q*.34)*.7*e}
 ph+=0;tail.unshift(h);if(tail.length>19)tail.pop();
 x.clearRect(0,0,W,H);x.lineJoin='round';
