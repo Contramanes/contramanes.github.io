@@ -322,7 +322,7 @@ const C=new Float32Array(F),L=new Int32Array(F).fill(-1);for(let f=0;f<F;f++){le
 let e=F-1;for(let f=Math.max(0,Math.round(F-P*1.2));f<F;f++)if(C[f]>C[e])e=f;const bs=[];for(let f=e;f>=0;f=L[f])bs.unshift(f);while(bs[0]>P*.9)bs.unshift(Math.round(bs[0]-P));
 const J=new Float32Array(F);for(let f=3;f<F-2;f++){let v=0;for(let b=0;b<6;b++)v+=Math.max(0,out[(f+2)*B+b]-out[(f-3)*B+b]);J[f]=v}
 const pk=[];for(let f=3;f<F-2;f++){let m=J[f]>.6;for(let z=Math.max(0,f-7);z<=Math.min(F-1,f+7)&&m;z++)if(J[z]>J[f]||(J[z]===J[f]&&z<f))m=false;if(m)pk.push(f)}
-const hs=pk.map(f=>J[f]).sort((a,b)=>b-a),full=hs[Math.floor(hs.length*.12)]||1,l=[];for(const f of pk)if(J[f]>=full*.52){let g=f;for(let q=f-4;q<=f+3;q++)if(q>=0&&q<F&&O[q]>O[g])g=q;l.push([g/FPS,.5+.5*Math.min(1,J[f]/full),1])}
+const hs=pk.map(f=>J[f]).sort((a,b)=>b-a),full=hs[Math.floor(hs.length*.12)]||1,l=[],/* busy bass line: keep only the strongest hits, at most about one per beat */lim=Math.max(full*.52,hs[Math.max(1,Math.round(bs.length*.85))]||0);for(const f of pk)if(J[f]>=lim){let g=f;for(let q=f-4;q<=f+3;q++)if(q>=0&&q<F&&O[q]>O[g])g=q;l.push([g/FPS,.5+.5*Math.min(1,J[f]/full),1])}
 l.beats=bs.map(f=>f/FPS);let z=-8;const top=l.map(h=>h[1]).sort((a,b)=>b-a)[Math.floor(l.length*.25)];for(const h of l)if(h[2]&&h[1]>=top&&h[0]-z>=14){h[2]=3;z=h[0]}l.bpm=60*FPS/P;l.O=O;return l}
 /* snare: it sits on every second beat (2 and 4). the side with more crack and less bass wins, quiet spots are left out */
 function findSnares(d,l){const{F,FPS,out,B}=d,on=(f,a,b)=>{let m=0,at=f;for(let g=Math.max(2,f-4);g<=Math.min(F-3,f+4);g++){let v=0;for(let k=a;k<b;k++)v+=Math.max(0,out[(g+2)*B+k]-out[(g-2)*B+k]);if(v>m){m=v;at=g}}return[m/(b-a),at]};
