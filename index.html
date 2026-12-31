@@ -186,13 +186,13 @@ main,footer{overflow-x:clip;max-width:100vw}
 <section class="reveal">
 <h2 data-t="listen">Listen</h2>
 <!-- featured song: change data-id, cover image, title and link -->
-<div class="feat" id="feat" data-id="27HlBogzpTaBT4WmVr2PnS">
-<div class="sleeve" id="sleeve"><div class="tilt"><div class="disc" style="--art:url(https://i.scdn.co/image/ab67616d0000b2732edbdad428100b7de81bcd9c)"><b></b></div><div class="cover"><img src="https://i.scdn.co/image/ab67616d0000b2732edbdad428100b7de81bcd9c" alt="Навсегда – cover" width="640" height="640"></div></div></div>
+<div class="feat" id="feat" data-id="0jgo3nCM74I9eiMQNU8no1">
+<div class="sleeve" id="sleeve"><div class="tilt"><div class="disc" style="--art:url(https://i.scdn.co/image/ab67616d0000b273e5d15c806894789fdca5caac)"><b></b></div><div class="cover"><img src="https://i.scdn.co/image/ab67616d0000b273e5d15c806894789fdca5caac" alt="Любовь моя – cover" width="640" height="640"></div></div></div>
 <div>
 <div class="by">CØNTRA</div>
-<div class="song" id="song" lang="ru">Навсегда</div>
+<div class="song" id="song" lang="ru">Любовь моя</div>
 <canvas class="viz" id="viz" aria-hidden="true"></canvas>
-<button class="btn" id="fplay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ficon" d="M6 3.5v17l14.5-8.5z"/></svg><span id="ftxt" data-t="play">play</span></button><a class="more" href="https://open.spotify.com/track/27HlBogzpTaBT4WmVr2PnS" target="_blank" rel="noopener" data-t="open">open in spotify</a>
+<button class="btn" id="fplay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="ficon" d="M6 3.5v17l14.5-8.5z"/></svg><span id="ftxt" data-t="play">play</span></button><a class="more" href="https://open.spotify.com/track/0jgo3nCM74I9eiMQNU8no1" target="_blank" rel="noopener" data-t="open">open in spotify</a>
 </div>
 </div>
 </section>
@@ -213,7 +213,7 @@ main,footer{overflow-x:clip;max-width:100vw}
 <h2 data-t="music">Music</h2>
 <div class="viewport" id="vp"><div class="track" id="track"></div></div>
 <div class="now" id="now" lang="ru" aria-live="polite"></div>
-<div class="mplay"><button class="btn" id="mplay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="micon" d="M6 3.5v17l14.5-8.5z"/></svg><span id="mtxt" data-t="play">play</span></button><a class="more" id="mlink" href="https://open.spotify.com/track/27HlBogzpTaBT4WmVr2PnS" target="_blank" rel="noopener" data-t="open">open in spotify</a></div>
+<div class="mplay"><button class="btn" id="mplay" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="micon" d="M6 3.5v17l14.5-8.5z"/></svg><span id="mtxt" data-t="play">play</span></button><a class="more" id="mlink" href="https://open.spotify.com/track/0jgo3nCM74I9eiMQNU8no1" target="_blank" rel="noopener" data-t="open">open in spotify</a></div>
 <div class="nav">
 <button class="arrow" id="prev" aria-label="Previous">&larr;</button>
 <span class="count" id="count"></span>
@@ -261,7 +261,7 @@ const face=(v,b,t,ic)=>{const p=v===1||v===2;t.textContent=v===3?say('retry','tr
 const near=(e,m,f)=>new IntersectionObserver((q,o)=>{if(q.some(a=>a.isIntersecting)){o.disconnect();f()}},{rootMargin:m+'px 0px'}).observe(e);
 const ready=f=>document.readyState==='complete'?f():addEventListener('load',f);
 /* songs: [spotify track id, cover id, title, sound] */
-const songs=[['27HlBogzpTaBT4WmVr2PnS','2edbdad428100b7de81bcd9c','Навсегда','4661c25bfb64750d98db4fca5c63be28d55f640f'],['5BhBAhXuJlvp7rlKj6f3eq','7d472bab857ed68c6a4f10a6','Дай нам шанс','dfa1db702fd3cf786a49205791cf0a67ac22df79'],['1A54NzMWiTfamQg0p3hmEy','d5a3e3ea408a87be09d045d8','моя луна','265b2a1da26da143de9b3f7333baf62f3910aaf5'],['6wfz71cvDFGBVQrcKrPJwK','eebcc02f5f185a83a59916e2','Я тебя ищу','0002a224aca088eb0ab1c4ac217f404ad1b39279'],['4iWqglaKvynujbzNHAp0RG','c6473213ae7ab6e05a3997c4','Наша Времени','c6b4cd182cf4e60a31304bc25660083f09c99cde'],['7IiK73acCbA4OLy5v7PQDQ','388be455df351784f17fc140','не оставляй меня','ea74b8ea3cdc111b373f0f7232bae79623346345'],['5WJqymvSL6t4b30v6oYDri','7cb48c9d2f5b16351d83eef6','Дай мне руку','795222e2b75a167f467fa6fc61d12dcb34c2f6cb']];
+const songs=[['0jgo3nCM74I9eiMQNU8no1','e5d15c806894789fdca5caac','Любовь моя','7d1fcebf5e41bce6535d34e0c51c64746ff246e4'],['27HlBogzpTaBT4WmVr2PnS','2edbdad428100b7de81bcd9c','Навсегда','4661c25bfb64750d98db4fca5c63be28d55f640f'],['5BhBAhXuJlvp7rlKj6f3eq','7d472bab857ed68c6a4f10a6','Дай нам шанс','dfa1db702fd3cf786a49205791cf0a67ac22df79'],['1A54NzMWiTfamQg0p3hmEy','d5a3e3ea408a87be09d045d8','моя луна','265b2a1da26da143de9b3f7333baf62f3910aaf5'],['6wfz71cvDFGBVQrcKrPJwK','eebcc02f5f185a83a59916e2','Я тебя ищу','0002a224aca088eb0ab1c4ac217f404ad1b39279'],['4iWqglaKvynujbzNHAp0RG','c6473213ae7ab6e05a3997c4','Наша Времени','c6b4cd182cf4e60a31304bc25660083f09c99cde'],['7IiK73acCbA4OLy5v7PQDQ','388be455df351784f17fc140','не оставляй меня','ea74b8ea3cdc111b373f0f7232bae79623346345'],['5WJqymvSL6t4b30v6oYDri','7cb48c9d2f5b16351d83eef6','Дай мне руку','795222e2b75a167f467fa6fc61d12dcb34c2f6cb']];
 (function(){const $=q=>document.getElementById(q),vp=$('vp'),t=$('track'),dots=$('dots'),count=$('count'),now=$('now'),btn=$('mplay'),txt=$('mtxt'),ico=$('micon'),n=songs.length,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let cp=0,goal=0,v=0,run=false,last=0,cur=-1,step=200,hold=null,moved=false,warm=false,tm,pre;
 const cards=songs.map((q,j)=>{const e=document.createElement('div');e.className='slide';e.innerHTML='<img alt="'+q[2]+'" draggable="false"><i></i>';t.appendChild(e);const d=document.createElement('span');d.className='dot';d.onclick=()=>{let a=j-((goal%n)+n)%n;if(a>n/2)a-=n;if(a<-n/2)a+=n;to(goal+a)};dots.appendChild(d);return{e,s:e.lastChild,h:false}});
