@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>CØNTRA – 404</title>
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:#000;color:#d9d9d9;font-family:'Cormorant Garamond',Georgia,serif;font-weight:300;overflow:hidden;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.5rem;animation:in 1.2s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+img{width:min(58vw,270px);height:auto;mix-blend-mode:screen}
+h1{font-weight:300;font-style:italic;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.3;color:#eee;margin:.2rem 0 2rem}
+a{display:inline-block;color:#f0f0f0;text-decoration:none;font-style:italic;font-weight:400;font-size:1.15rem;letter-spacing:.14em;padding:.85rem 2rem;border-radius:40px;border:1px solid rgba(255,255,255,.28);background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.02));transition:background .35s,color .35s}
+a:hover,a:focus-visible{background:#fff;color:#000;outline:none}
+@media(prefers-reduced-motion:reduce){main{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<main>
+<img src="/icon-512.png" alt="CØNTRA" width="512" height="512">
+<h1 id="h">This page does not exist</h1>
+<a id="b" href="/">back to the site</a>
+</main>
+<script>
+/* language follows the system, like on the main page */
+(function(){const t={de:['Diese Seite gibt es nicht','zurück zur Seite'],ru:['Такой страницы нет','на главную'],uk:['Такої сторінки немає','на головну']};
+for(const l of navigator.languages||[navigator.language]){const k=String(l).slice(0,2).toLowerCase();if(k==='en')return;if(t[k]){document.documentElement.lang=k;document.getElementById('h').textContent=t[k][0];document.getElementById('b').textContent=t[k][1];return}}})();
+/* rain */
+(function(){const c=document.getElementById('c'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W,H,d=[],T=0;
+function size(){const r=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0);const n=Math.round(W*H/9000);d=Array.from({length:Math.min(190,n)},()=>{const z=Math.random();return{x:Math.random()*(W+80),y:Math.random()*H,v:7+z*12,l:14+z*34,a:.07+z*.2,w:.7+z*.7}});draw(0)}
+function draw(k){x.clearRect(0,0,W,H);x.strokeStyle='#fff';for(const p of d){p.y+=p.v*k;p.x-=p.v*.09*k;if(p.y>H){p.y=-p.l;p.x=Math.random()*(W+80)}x.globalAlpha=p.a;x.lineWidth=p.w;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.l*.09,p.y+p.l);x.stroke()}}
+function loop(t){draw(Math.min(3,(t-T)/16.7));T=t;requestAnimationFrame(loop)}
+addEventListener('resize',size);size();if(!still)requestAnimationFrame(t=>{T=t;loop(t)})})();
+</script>
+</body>
+</html>
